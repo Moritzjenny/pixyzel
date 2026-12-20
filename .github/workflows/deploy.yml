@@ -1,0 +1,56 @@
+# Jeder Push auf main: testen, per SSH auf den Server laden, von aussen prüfen.
+# Secrets:   DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
+# Variables: DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH (muss auf /pixyzel.com enden)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: gd
+          coverage: none
+
+      - name: Testen
+        run: ./scripts/test.sh
+
+      - name: Hochladen
+        if: vars.DEPLOY_HOST != ''
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER_NAME: ${{ vars.DEPLOY_USER }}
+          TARGET: ${{ vars.DEPLOY_PATH }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          # Auf dem Server liegen noch andere Websites: nie in einen anderen Ordner schreiben
+          case "$TARGET" in */pixyzel.com) ;; *) echo "DEPLOY_PATH muss auf /pixyzel.com enden"; exit 1 ;; esac
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -az --delete --exclude '.well-known/' \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            public/ "$USER_NAME@$HOST:$TARGET/"
+
+      - name: Von aussen prüfen
+        if: vars.DEPLOY_HOST != ''
+        run: |
+          curl -fsS --retry 3 https://pixyzel.com/ | grep -q 'pixels – Pixyzel'
+          curl -fsS https://pixyzel.com/pixel.php?since=999999999 | grep -q '"count"'
+          curl -fsS https://pixyzel.com/canvas.php | file - | grep -q 'PNG image data, 2000 x 1000'
