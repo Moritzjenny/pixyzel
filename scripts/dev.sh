@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-# Lokal ausprobieren: http://localhost:8390
+# Lokal ausprobieren, ohne Wartezeit: http://localhost:8390
 cd "$(dirname "$0")/.."
-PIXYZEL_DATA="$PWD/.data" php -S localhost:8390 -t public
+PIXYZEL_COOLDOWN=0 PIXYZEL_DATA="$PWD/.data" exec php -S localhost:8390 -t public

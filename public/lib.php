@@ -1,14 +1,15 @@
 <?php
 // Gemeinsame Funktionen. Alle Daten liegen in einem Ordner ausserhalb des Webordners:
-//   board.bin    das Raster, 4 Bit pro Pixel (2000 x 1000 = 1 MB), 0 = weiss
-//   changes.bin  jeder gesetzte Pixel als 4-Byte-Zahl: (y * 2000 + x) * 16 + Farbe
+//   board.bin    das Raster, 4 Bit pro Pixel (1000 x 500 = 250 KB), 0 = weiss
+//   changes.bin  jeder gesetzte Pixel als 4-Byte-Zahl: (y * 1000 + x) * 16 + Farbe
 //   log.tsv      Zeit, x, y, Farbe, anonymisierte IP, User-Agent (um Bots zu erkennen)
 //   ip/          eine leere Datei pro IP (gehasht), Änderungszeit = letzter Pixel
 declare(strict_types=1);
 
-const W = 2000;
-const H = 1000;
-const COOLDOWN = 300;
+const W = 1000;
+const H = 500;
+// Sekunden zwischen zwei Pixeln. Nur scripts/dev.sh setzt die Variable (auf 0), auf dem Server gilt immer 300.
+define('COOLDOWN', getenv('PIXYZEL_COOLDOWN') === false ? 300 : (int) getenv('PIXYZEL_COOLDOWN'));
 const COLORS = [
     'White' => 'ffffff', 'Light gray' => 'c8c8c8', 'Gray' => '808080', 'Black' => '000000',
     'Pink' => 'ffa7d1', 'Red' => 'e50000', 'Orange' => 'e59500', 'Brown' => 'a06a42',

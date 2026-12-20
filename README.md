@@ -1,6 +1,6 @@
 # Pixyzel
 
-https://pixyzel.com – ein gemeinsames Raster mit 2000 x 1000 Pixeln. Pro IP-Adresse ein Pixel alle 5 Minuten, 16 Farben.
+https://pixyzel.com – ein gemeinsames Raster mit 1000 x 500 Pixeln. Pro IP-Adresse ein Pixel alle 5 Minuten, 16 Farben.
 
 - `public/` ist die ganze Website (PHP und eine JS-Datei, kein Build, keine Datenbank).
 - Die Daten liegen auf dem Server ausserhalb des Webordners in `pixyzel-data/`, siehe `public/lib.php`.

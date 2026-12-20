@@ -53,4 +53,4 @@ jobs:
         run: |
           curl -fsS --retry 3 https://pixyzel.com/ | grep -q 'pixels – Pixyzel'
           curl -fsS https://pixyzel.com/pixel.php?since=999999999 | grep -q '"count"'
-          curl -fsS https://pixyzel.com/canvas.php | file - | grep -q 'PNG image data, 2000 x 1000'
+          curl -fsS https://pixyzel.com/canvas.php | file - | grep -q 'PNG image data, 1000 x 500'
