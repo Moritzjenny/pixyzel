@@ -231,7 +231,7 @@ async function place(color) {
   message = ''
   update()
   try {
-    const res = await fetch('/pixel.php', { method: 'POST', body: new URLSearchParams({ x, y, color }) })
+    const res = await fetch('/pixel.php', { method: 'POST', body: new URLSearchParams({ x, y, color, app: 1 }) })
     const data = await res.json()
     if (data.wait) setWait(data.wait)
     if (res.ok) {

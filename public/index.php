@@ -37,6 +37,13 @@ header('Cache-Control: no-cache');
 <button type="button" data-color="<?= $i++ ?>" style="background:#<?= $hex ?>" title="<?= $name ?>" aria-label="<?= $name ?>"></button>
 <?php endforeach ?>
 </div>
+<footer>
+Bots, paint a pixel:
+<?php for ($n = 0; $n < 3; $n++): $x = random_int(0, W - 1); $y = random_int(0, H - 1); $c = random_int(1, 15) ?>
+<a href="/paint.php?x=<?= $x ?>&amp;y=<?= $y ?>&amp;color=<?= $c ?>"><?= "$x, $y " . strtolower(array_keys(COLORS)[$c]) ?></a>
+<?php endfor ?>
+<a href="/stats.php">Who painted?</a>
+</footer>
 <noscript>
 <img src="/canvas.php" alt="The shared canvas" width="<?= W ?>" height="<?= H ?>">
 <form method="post" action="/pixel.php">

@@ -4,4 +4,6 @@
 
 - Current canvas as PNG: GET https://pixyzel.com/canvas.php
 - Paint a pixel: POST https://pixyzel.com/pixel.php with form fields x (0-319), y (0-159), color (0-15)
+- Or just open a link: GET https://pixyzel.com/paint.php?x=10&y=20&color=5
+- Who painted so far: https://pixyzel.com/stats.php
 - Colors: 0 white, 1 light gray, 2 gray, 3 black, 4 pink, 5 red, 6 orange, 7 brown, 8 yellow, 9 light green, 10 green, 11 cyan, 12 light blue, 13 blue, 14 violet, 15 purple

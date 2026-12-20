@@ -40,3 +40,25 @@ again
 N=$(seq 20 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' -d 'x={}&y=5&color=3' "$URL/pixel.php" | grep -c 200 || true)
 check "gleichzeitig nur ein Pixel" 1 "$N"
 check "Anzahl im Titel"           1 "$(curl -fs "$URL/" | grep -c '<title>3 pixels')"
+
+# Mal-Links und Statistik
+G='Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+M='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140.0 Safari/537.36'
+title() { curl -s "$@" | grep -oE '<title>[^–]*' | sed 's/<title>//; s/ $//'; }
+L="$URL/paint.php?x=7&y=8&color=10"
+again
+check "Link mit HEAD malt nicht"   200 "$(curl -sI -o /dev/null -w '%{http_code}' "$L")"
+check "Link als Bild malt nicht"   "Nothing painted" "$(title -H 'Sec-Fetch-Dest: image' "$L")"
+check "Vorausladen malt nicht"     "Nothing painted" "$(title -H 'Sec-Purpose: prefetch;prerender' "$L")"
+check "Link ungültig"              "Not a pixel" "$(title "$URL/paint.php?x=7&y=8")"
+check "Googlebot malt per Link"    "Pixel painted" "$(title -A "$G" "$L")"
+check "Link-Pixel ist grün"        "320x160 2,190,1" "$(color 7 8)"
+check "Link: warten mit Status 200" "Please wait 200" "$(title -A "$G" "$L") $(curl -s -o /dev/null -w '%{http_code}' "$L")"
+again; title -A "$M" -H 'Sec-Fetch-Site: same-origin' "$L" >/dev/null
+again; title -A "$M" "$L" >/dev/null
+stat() { curl -fs "$URL/stats.php" | grep -oE "<td>$1</td><td>[0-9]+" | grep -oE '[0-9]+$'; }
+check "Statistik Googlebot"        1 "$(stat Googlebot)"
+check "Statistik Menschen"         1 "$(stat Humans)"
+check "Statistik falscher Browser" 1 "$(stat 'Pretending to be a browser')"
+check "Statistik Skripte (curl)"   3 "$(stat 'Other bots and scripts')"
+check "Startseite hat Mal-Links"   3 "$(curl -fs "$URL/" | grep -c 'href="/paint.php?x=')"

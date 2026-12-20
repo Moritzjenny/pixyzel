@@ -41,35 +41,6 @@ $x = intParam('x', W - 1);
 $y = intParam('y', H - 1);
 $color = intParam('color', 15);
 
-[$status, $data] = locked(LOCK_EX, function (string $dir) use ($x, $y, $color) {
-    $hash = ipHash($dir);
-    clearstatcache();
-    if ($wait = waitSeconds($dir, $hash)) {
-        return [429, ['error' => "one pixel per minute, wait $wait seconds", 'wait' => $wait]];
-    }
-
-    $pos = $y * W + $x;
-    $f = fopen("$dir/board.bin", 'c+b');
-    if (fstat($f)['size'] < W * H / 2) ftruncate($f, W * H / 2);
-    fseek($f, $pos >> 1);
-    $byte = ord(fread($f, 1));
-    $byte = $pos & 1 ? ($byte & 0xF0) | $color : ($byte & 0x0F) | ($color << 4);
-    fseek($f, $pos >> 1);
-    fwrite($f, chr($byte));
-    fclose($f);
-
-    file_put_contents("$dir/changes.bin", pack('N', $pos * 16 + $color), FILE_APPEND);
-    $agent = substr(preg_replace('/[^\x20-\x7e]/', ' ', $_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 300);
-    file_put_contents("$dir/log.tsv", implode("\t", [date('c'), $x, $y, $color, $hash, $agent]) . "\n", FILE_APPEND);
-    touch("$dir/ip/$hash");
-
-    // Ab und zu abgelaufene IP-Dateien löschen
-    if (random_int(1, 100) === 1) {
-        foreach (glob("$dir/ip/*") as $old) {
-            if (filemtime($old) < time() - COOLDOWN) unlink($old);
-        }
-    }
-    return [200, ['count' => pixelCount($dir), 'wait' => COOLDOWN]];
-});
+[$status, $data] = placePixel($x, $y, $color, isset($_POST['app']) ? 'app' : 'post');
 if ($status === 429) header('Retry-After: ' . $data['wait']);
 out($status, $data);
