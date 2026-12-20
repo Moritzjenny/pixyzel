@@ -13,6 +13,7 @@ header('Cache-Control: no-cache');
 <title><?= $count ?> pixels – Pixyzel</title>
 <meta name="description" content="<?= $description ?>">
 <link rel="canonical" href="https://pixyzel.com/">
+<meta name="google-site-verification" content="_uEKtcxoWTNTQHoeDpElPgRCJK3Bo4Lp9dxeoFcXYzc">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pixyzel.com/">
