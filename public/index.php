@@ -28,6 +28,7 @@ header('Cache-Control: no-cache');
 <header>
 <h1><span id="count"><?= $count ?></span> pixels</h1>
 <p id="status" role="status">One pixel every 5 minutes.</p>
+<p id="coords"></p>
 </header>
 <main><canvas id="view" aria-label="Shared canvas, 1000 x 500 pixels"></canvas></main>
 <div id="palette" hidden>

@@ -35,6 +35,7 @@ function draw() {
     ctx.drawImage(board, left, top_, W * scale, H * scale)
     if (scale >= GRID_FROM) drawGrid()
     const marked = selected || hover
+    $('coords').textContent = marked ? `${marked.x}, ${marked.y}` : ''
     if (marked) {
       const s = Math.max(scale, 6), off = (scale - s) / 2
       const x = left + marked.x * scale + off, y = top_ + marked.y * scale + off
