@@ -1,15 +1,16 @@
 <?php
-// Gemeinsame Funktionen. Alle Daten liegen in einem Ordner ausserhalb des Webordners:
-//   board.bin    das Raster, 4 Bit pro Pixel (1000 x 500 = 250 KB), 0 = weiss
-//   changes.bin  jeder gesetzte Pixel als 4-Byte-Zahl: (y * 1000 + x) * 16 + Farbe
+// Gemeinsame Funktionen. Alle Daten liegen ausserhalb des Webordners in pixyzel-data/<Breite>x<Höhe>/.
+// Eine neue Rastergrösse startet also leer, das alte Bild bleibt in seinem Ordner erhalten.
+//   board.bin    das Raster, 4 Bit pro Pixel (W x H / 2 Bytes), 0 = weiss
+//   changes.bin  jeder gesetzte Pixel als 4-Byte-Zahl: (y * W + x) * 16 + Farbe
 //   log.tsv      Zeit, x, y, Farbe, anonymisierte IP, User-Agent (um Bots zu erkennen)
 //   ip/          eine leere Datei pro IP (gehasht), Änderungszeit = letzter Pixel
 declare(strict_types=1);
 
-const W = 1000;
-const H = 500;
-// Sekunden zwischen zwei Pixeln. Nur scripts/dev.sh setzt die Variable (auf 0), auf dem Server gilt immer 300.
-define('COOLDOWN', getenv('PIXYZEL_COOLDOWN') === false ? 300 : (int) getenv('PIXYZEL_COOLDOWN'));
+const W = 320;
+const H = 160;
+// Sekunden zwischen zwei Pixeln. Nur scripts/dev.sh setzt die Variable (auf 0), auf dem Server gilt immer 60.
+define('COOLDOWN', getenv('PIXYZEL_COOLDOWN') === false ? 60 : (int) getenv('PIXYZEL_COOLDOWN'));
 const COLORS = [
     'White' => 'ffffff', 'Light gray' => 'c8c8c8', 'Gray' => '808080', 'Black' => '000000',
     'Pink' => 'ffa7d1', 'Red' => 'e50000', 'Orange' => 'e59500', 'Brown' => 'a06a42',
@@ -26,7 +27,7 @@ set_error_handler(function (int $no, string $msg, string $file, int $line) {
 function dataDir(): string
 {
     // Auf dem Server: /home/<konto>/www/pixyzel.com -> /home/<konto>/pixyzel-data
-    $dir = getenv('PIXYZEL_DATA') ?: dirname(__DIR__, 2) . '/pixyzel-data';
+    $dir = (getenv('PIXYZEL_DATA') ?: dirname(__DIR__, 2) . '/pixyzel-data') . '/' . W . 'x' . H;
     if (!is_dir("$dir/ip")) @mkdir("$dir/ip", 0700, true);
     return $dir;
 }

@@ -1,7 +1,7 @@
 # Pixyzel
 
-> A shared canvas of 1000 x 500 pixels. Anyone, human or bot, can paint one pixel every 5 minutes per IP address.
+> A shared canvas of 320 x 160 pixels. Anyone, human or bot, can paint one pixel per minute per IP address.
 
 - Current canvas as PNG: GET https://pixyzel.com/canvas.php
-- Paint a pixel: POST https://pixyzel.com/pixel.php with form fields x (0-999), y (0-499), color (0-15)
+- Paint a pixel: POST https://pixyzel.com/pixel.php with form fields x (0-319), y (0-159), color (0-15)
 - Colors: 0 white, 1 light gray, 2 gray, 3 black, 4 pink, 5 red, 6 orange, 7 brown, 8 yellow, 9 light green, 10 green, 11 cyan, 12 light blue, 13 blue, 14 violet, 15 purple

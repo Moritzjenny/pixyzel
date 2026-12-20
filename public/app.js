@@ -1,8 +1,9 @@
 'use strict'
-const W = 1000, H = 500
-const GRID_FROM = 8 // ab dieser Vergrösserung gibt es Rasterlinien und lässt sich malen
+// Ab dieser Vergrösserung lässt sich malen: mit der Maus trifft man genauer als mit dem Finger
+const PAINT_FROM = matchMedia('(pointer: coarse)').matches ? 8 : 2
 const $ = (id) => document.getElementById(id)
 const view = $('view'), ctx = view.getContext('2d')
+const W = view.width, H = view.height // stehen im HTML, kommen aus lib.php
 const palette = $('palette')
 const buttons = [...palette.querySelectorAll('button')]
 const colors = buttons.map((b) => b.style.backgroundColor)
@@ -33,7 +34,6 @@ function draw() {
     ctx.clearRect(0, 0, view.clientWidth, view.clientHeight)
     ctx.imageSmoothingEnabled = scale * dpr < 1
     ctx.drawImage(board, left, top_, W * scale, H * scale)
-    if (scale >= GRID_FROM) drawGrid()
     const marked = selected || hover
     $('coords').textContent = marked ? `${marked.x}, ${marked.y}` : ''
     if (marked) {
@@ -46,26 +46,6 @@ function draw() {
       ctx.strokeRect(x, y, s, s)
     }
   })
-}
-
-// Rasterlinien nur im sichtbaren Ausschnitt
-function drawGrid() {
-  const x1 = Math.max(0, left), x2 = Math.min(view.clientWidth, left + W * scale)
-  const y1 = Math.max(0, top_), y2 = Math.min(view.clientHeight, top_ + H * scale)
-  ctx.beginPath()
-  for (let i = Math.ceil((x1 - left) / scale); left + i * scale <= x2; i++) {
-    const x = Math.round(left + i * scale) + 0.5
-    ctx.moveTo(x, y1)
-    ctx.lineTo(x, y2)
-  }
-  for (let i = Math.ceil((y1 - top_) / scale); top_ + i * scale <= y2; i++) {
-    const y = Math.round(top_ + i * scale) + 0.5
-    ctx.moveTo(x1, y)
-    ctx.lineTo(x2, y)
-  }
-  ctx.lineWidth = 1
-  ctx.strokeStyle = 'rgba(128, 128, 128, .45)'
-  ctx.stroke()
 }
 
 // ---------- Palette ----------
@@ -112,6 +92,12 @@ function zoom(target, cx, cy) {
 function resize() {
   const wasFit = !view.dataset.ready || scale <= fitScale.last * 1.001
   const dpr = devicePixelRatio || 1
+  // Rahmen so gross, dass jeder Pixel gleich viele ganze Bildschirmpunkte bekommt
+  const main = view.parentElement, border = view.offsetWidth - view.clientWidth
+  const points = Math.floor(Math.min((main.clientWidth - border) / W, (main.clientHeight - border) / H) * dpr)
+  const even = points >= 2 && !matchMedia('(orientation: portrait)').matches
+  view.style.width = even ? `${(W * points) / dpr + border}px` : ''
+  view.style.height = even ? `${(H * points) / dpr + border}px` : ''
   view.width = Math.round(view.clientWidth * dpr)
   view.height = Math.round(view.clientHeight * dpr)
   fitScale.last = fitScale()
@@ -119,7 +105,7 @@ function resize() {
   scale = wasFit ? fitScale.last : Math.max(scale, fitScale.last)
   move(left, top_)
 }
-new ResizeObserver(resize).observe(view)
+new ResizeObserver(resize).observe(view.parentElement)
 
 // ---------- Maus und Finger ----------
 const pointers = new Map()
@@ -172,7 +158,7 @@ view.addEventListener('pointerup', (e) => {
   const at = local(e), pixel = pixelAt(at)
   if (!pixel) return
   message = ''
-  if (scale < GRID_FROM) zoom(24, at.x, at.y) // aus der Ferne trifft man keinen einzelnen Pixel
+  if (scale < PAINT_FROM) zoom(24, at.x, at.y) // aus der Ferne trifft man keinen einzelnen Pixel
   else if (next !== null && !busy && Date.now() >= freeAt) openPalette(pixel)
   update()
 })
@@ -208,7 +194,7 @@ function update() {
   if (!text) {
     if (next === null) text = 'Loading…'
     else if (wait > 0) text = `Next pixel in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
-    else text = scale < GRID_FROM ? 'Click to zoom in' : 'Click a pixel to paint it'
+    else text = scale < PAINT_FROM ? 'Click to zoom in' : scale < 8 ? 'Click a pixel to paint it, scroll to zoom' : 'Click a pixel to paint it'
   }
   if ($('status').textContent !== text) $('status').textContent = text
 }

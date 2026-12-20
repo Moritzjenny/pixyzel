@@ -20,21 +20,21 @@ color() { # Farbe eines Pixels aus dem ausgelieferten PNG
   curl -fs "$URL/canvas.php" -o "$PIXYZEL_DATA/c.png"
   php -r '$i=imagecreatefrompng($argv[1]); echo imagesx($i),"x",imagesy($i)," ",implode(",",array_slice(imagecolorsforindex($i,imagecolorat($i,(int)$argv[2],(int)$argv[3])),0,3));' "$PIXYZEL_DATA/c.png" "$1" "$2"
 }
-again() { rm -f "$PIXYZEL_DATA"/ip/*; } # Wartezeit zurücksetzen
+again() { rm -f "$PIXYZEL_DATA"/*/ip/*; } # Wartezeit zurücksetzen
 
-check "leeres Raster ist weiss"   "1000x500 255,255,255" "$(color 999 499)"
-check "x zu gross"                400 "$(post -d 'x=1000&y=0&color=1')"
+check "leeres Raster ist weiss"   "320x160 255,255,255" "$(color 319 159)"
+check "x zu gross"                400 "$(post -d 'x=320&y=0&color=1')"
 check "Farbe ungültig"            400 "$(post -d 'x=0&y=0&color=16')"
 check "Feld fehlt"                400 "$(post -d 'x=0&y=0')"
 check "fremde Website"            403 "$(post -H 'Sec-Fetch-Site: cross-site' -d 'x=0&y=0&color=3')"
-check "Pixel setzen"              200 "$(post -d 'x=999&y=499&color=5')"
+check "Pixel setzen"              200 "$(post -d 'x=319&y=159&color=5')"
 check "zweiter Pixel gesperrt"    429 "$(post -d 'x=1&y=1&color=5')"
-check "Pixel ist rot"             "1000x500 229,0,0" "$(color 999 499)"
+check "Pixel ist rot"             "320x160 229,0,0" "$(color 319 159)"
 again
-check "Nachbar setzen"            200 "$(post -d 'x=998&y=499&color=13')"
-check "Nachbar ist blau"          "1000x500 0,0,234" "$(color 998 499)"
-check "erster bleibt rot"         "1000x500 229,0,0" "$(color 999 499)"
-check "Änderungen ab 1"           '2,[7999981]' "$(curl -fs "$URL/pixel.php?since=1" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d["count"],",",json_encode($d["pixels"]);')"
+check "Nachbar setzen"            200 "$(post -d 'x=318&y=159&color=13')"
+check "Nachbar ist blau"          "320x160 0,0,234" "$(color 318 159)"
+check "erster bleibt rot"         "320x160 229,0,0" "$(color 319 159)"
+check "Änderungen ab 1"           '2,[819181]' "$(curl -fs "$URL/pixel.php?since=1" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d["count"],",",json_encode($d["pixels"]);')"
 again
 # Viele gleichzeitige Anfragen der gleichen IP: genau eine darf durchkommen
 N=$(seq 20 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' -d 'x={}&y=5&color=3' "$URL/pixel.php" | grep -c 200 || true)

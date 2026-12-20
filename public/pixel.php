@@ -45,7 +45,7 @@ $color = intParam('color', 15);
     $hash = ipHash($dir);
     clearstatcache();
     if ($wait = waitSeconds($dir, $hash)) {
-        return [429, ['error' => "one pixel every 5 minutes, wait $wait seconds", 'wait' => $wait]];
+        return [429, ['error' => "one pixel per minute, wait $wait seconds", 'wait' => $wait]];
     }
 
     $pos = $y * W + $x;

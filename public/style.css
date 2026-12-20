@@ -14,7 +14,7 @@ main {
 }
 #view {
   display: block; width: min(100cqw, 200cqh); height: min(50cqw, 100cqh);
-  border: 2px solid #000; background: #ddd; touch-action: none; cursor: crosshair;
+  border: 2px solid #000; background: #ddd; touch-action: none; cursor: pointer;
 }
 #palette {
   position: fixed; display: grid; grid-template-columns: repeat(4, 40px); gap: 4px;
