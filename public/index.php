@@ -30,7 +30,8 @@ header('Cache-Control: no-cache');
 <p id="status" role="status">One pixel per minute.</p>
 <p id="coords"></p>
 </header>
-<main><canvas id="view" width="<?= W ?>" height="<?= H ?>" aria-label="Shared canvas, <?= W ?> x <?= H ?> pixels"></canvas></main>
+<main><canvas id="view" width="<?= W ?>" height="<?= H ?>" aria-label="Shared canvas, <?= W ?> x <?= H ?> pixels"></canvas>
+<div id="zoom"><button type="button" data-factor="2.5" aria-label="Zoom in">+</button><button type="button" data-factor="0.4" aria-label="Zoom out">−</button></div></main>
 <div id="palette" hidden>
 <?php $i = 0; foreach (COLORS as $name => $hex): ?>
 <button type="button" data-color="<?= $i++ ?>" style="background:#<?= $hex ?>" title="<?= $name ?>" aria-label="<?= $name ?>"></button>

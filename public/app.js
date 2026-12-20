@@ -1,6 +1,8 @@
 'use strict'
 // Ab dieser Vergrösserung lässt sich malen: mit der Maus trifft man genauer als mit dem Finger
-const PAINT_FROM = matchMedia('(pointer: coarse)').matches ? 8 : 2
+const touch = matchMedia('(pointer: coarse)').matches
+const PAINT_FROM = touch ? 8 : 2
+const CLICK = touch ? 'Tap' : 'Click'
 const $ = (id) => document.getElementById(id)
 const view = $('view'), ctx = view.getContext('2d')
 const W = view.width, H = view.height // stehen im HTML, kommen aus lib.php
@@ -57,9 +59,16 @@ function openPalette(pixel) {
   const x = r.left + view.clientLeft + left + pixel.x * scale
   const y = r.top + view.clientTop + top_ + pixel.y * scale
   const w = palette.offsetWidth, h = palette.offsetHeight
-  const right = x + scale + gap
-  palette.style.left = `${clamp(right + w <= innerWidth ? right : x - gap - w, 4, innerWidth - w - 4)}px`
-  palette.style.top = `${clamp(y + scale / 2 - h / 2, 4, innerHeight - h - 4)}px`
+  let px = x + scale + gap, py = y + scale / 2 - h / 2
+  if (px + w > innerWidth - 4) px = x - gap - w
+  if (px < 4) {
+    // Schmaler Bildschirm: darunter oder darüber, damit der Pixel sichtbar bleibt
+    px = x + scale / 2 - w / 2
+    py = y + scale + gap
+    if (py + h > innerHeight - 4) py = y - gap - h
+  }
+  palette.style.left = `${clamp(px, 4, innerWidth - w - 4)}px`
+  palette.style.top = `${clamp(py, 4, innerHeight - h - 4)}px`
   draw()
 }
 
@@ -177,6 +186,13 @@ view.addEventListener('wheel', (e) => {
   update()
 }, { passive: false })
 
+for (const b of document.querySelectorAll('#zoom button')) {
+  b.addEventListener('click', () => {
+    zoom(scale * Number(b.dataset.factor), view.clientWidth / 2, view.clientHeight / 2)
+    update()
+  })
+}
+
 // ---------- Anzeige ----------
 function setWait(seconds) {
   freeAt = Date.now() + seconds * 1000
@@ -194,7 +210,8 @@ function update() {
   if (!text) {
     if (next === null) text = 'Loading…'
     else if (wait > 0) text = `Next pixel in ${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
-    else text = scale < PAINT_FROM ? 'Click to zoom in' : scale < 8 ? 'Click a pixel to paint it, scroll to zoom' : 'Click a pixel to paint it'
+    else if (scale < PAINT_FROM) text = `${CLICK} to zoom in`
+    else text = `${CLICK} a pixel to paint it${!touch && scale < 8 ? ', scroll to zoom' : ''}`
   }
   if ($('status').textContent !== text) $('status').textContent = text
 }
